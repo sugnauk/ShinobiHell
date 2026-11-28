@@ -455,12 +455,12 @@ function hoverSlot(){if(mode!=='play'||!P)return null;for(let i=0;i<6;i++){const
 // tooltip lines: live numbers from current stats, items and spell rank
 function spellInfo(k){
  const v=P.lo[k],r=Math.round,ap=AP(),bp=BP(),qm=(1+.3*S.qpow)*ap,ep=(1+.25*S.epow),cd=k==='m'?null:spellCd(k)/(k==='h'?S.aspd:1),L=[];
- const A=S.atk;
+ const A=k==='m'?basicAttackPower():S.atk;
  if(v>=4){const sp=SPELLS[k][v],em=EMP(k),base=sp.db==='b'?bp:sp.db==='q'?qm:sp.db==='e'?ep*ap*(1+.06*RK()):ap;
   if(em>1)L.push('EMPOWERED: +60% POWER, -'+cdPct(COOLDOWN.empowered)+' COOLDOWN');if(sp.dm)L.push('DAMAGE '+r(A*sp.dm*base*em)+(sp.dx||''));if(sp.x)L.push(sp.x);if(k==='h')L.push('HOLD RMB 0.6S FOR A FULL CHARGE');
   if(sp.dm)L.push('FORMULA  POWER '+r(A)+' X '+sp.dm+' X '+(base*em).toFixed(2));if(k==='m')L.push((1/((LMBRATE[v]||.3)/S.aspd)).toFixed(1)+' CASTS/S');
   L.push((cd?'COOLDOWN '+cd.toFixed(1)+'S   ':'')+'CRIT '+r(S.crit*100)+'%');return L;}
- if(v===3)L.push('RARE SCROLL - LASTS THIS RUN');
+ if(v===3&&k!=='m')L.push('RARE SCROLL - LASTS THIS RUN');
  if(k==='m'&&v===3){const rate=(1/(.38/S.aspd)).toFixed(1);L.push('DAMAGE '+r(A*.9*bp)+' X '+(3+S.wave)+' SEEKERS, PIERCE '+(2+S.pierce),rate+' CASTS/S','FORMULA  POWER '+r(A)+' X 0.9 X RANK '+bp.toFixed(2));}
  else if(k==='h'&&v===3)L.push('SLASH '+r(A*2.2*bp)+' + WAVE '+r(A*1.6*bp)+' PIERCES ALL','BOTH CUT ENEMY SHOTS');
  else if(k==='q'&&v===3)L.push('SMITES '+(5+Math.floor(RK()/4))+' FOES FOR '+r(A*3.6*qm)+' EACH','SPLASH 50%. STUNS 1S. SHOCKS','FORMULA  POWER '+r(A)+' X 3.6 X '+qm.toFixed(2));
@@ -594,7 +594,7 @@ function drawHUD(){
   ctx.fillStyle='#14101a';ctx.fillRect(cx-4,cy-4,9,9);ctx.fillStyle=bl?'#ffd040':'#fff';ctx.fillRect(cx-3,cy-3,7,7);ctx.fillStyle='#14101a';ctx.fillRect(Math.round(cx+Math.cos(a)*2),Math.round(cy+Math.sin(a)*2),2,2);txt('RARE',clamp(cx-8,2,W-18),clamp(cy+7,2,H-8),'#ffd040');}
  const nb=nearBag(),np=nearProp();
  if(nb)drawBagPanel(nb);
- else if(portal&&!portal.pending&&dist(portal,P)<20)ctxt(R.di>=DUN.length-1?'G: THE EMPEROR IS DEAD - LEAVE THE PALACE':'G: ENTER THE PORTAL',H-44,Math.floor(time*3)%2?'#8cf':'#fff');
+ else if(portal&&!portal.pending&&dist(portal,P)<20)ctxt((TOUCH?'USE: ':'G: ')+(R.di>=playableStageEnd()&&!R.rush?'THE EMPEROR IS DEAD - LEAVE THE PALACE':'ENTER THE PORTAL'),H-44,Math.floor(time*3)%2?'#8cf':'#fff');
  else if(np?.k==='lairdoor'&&np.L.free)ctxt((TOUCH?'USE':'G')+': ENTER '+np.L.title+' (OPTIONAL)',H-44,'#fff');
  else if(np){const s=np.k==='pedestal'?'G: BUY '+np.name+' - '+np.price+' GOLD':np.k==='chest'?(chestLocked(np)?'SEALED - DEFEAT EVERY FOE IN THE ROOM':'G: OPEN CHEST'):np.k==='spring'?'G: DRINK FROM THE SPRING':np.k==='gong'?'G: STRIKE THE GONG - CHALLENGE FOR A RARE BAG':np.k==='lairdoor'?((R.keys||0)>0?'G: UNLOCK '+np.L.title:'SEALED: '+np.L.title+' - NEEDS A LAIR KEY'):np.curse?'G: ACCEPT '+CURSES[np.ck||'frail'].n:np.k==='blantern'?(np.lit>0?'THE LANTERN BURNS':np.cd>0?'THE LANTERN IS COOLING':'G: LIGHT THE LANTERN - LURE HER IN'):'G: MAKE AN OFFERING';ctxt(s,H-44,'#fff');
   // the curse altar spells out exactly what you are agreeing to

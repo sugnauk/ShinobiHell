@@ -140,7 +140,7 @@ function renderSelect(){
  txt(C.d,16,py+14,'#ddd');
  const ST=[['HEALTH',(C.hp-.7)/.7],['SPEED',(C.spd-.9)/.3],['DASH',(1.3-C.dash)/.7],['DEFENSE',(C.def+.5)/4],['POWER',((C.pw||1)-.8)/.5]];
  ST.forEach(([n,f],i)=>{const y=py+26+i*9;txt(n,16,y,'#aaa');bar(56,y,62,4,f,C.col,'#2a2030');});
- txt('STARTS WITH T0 '+WSIG[C.k]+'  SIGNATURE: +25% LMB',16,py+70,'#e0b040');
+ txt('STARTS WITH T0 '+WSIG[C.k],16,py+70,'#e0b040');
  txt('STARTING KIT',132,py+24,'#d02030');
  [...SLOTS].forEach((k,i)=>{const s=SPELLS[k][C.kit[k]],y=py+33+i*7;txt(SLOTKEY[k],132,y,'#777');txt(s.n,150,y,s.c);});
  // the fully evolved form, so you can see where the class ends up
@@ -188,7 +188,8 @@ function masterColor(){
  return c&&c.length===7?shade(c,.34):'#ddbe84';
 }
 function masterJourney(accent){
- const x=21,y=25,w=W-42,n=DUN.length;
+ const x=21,y=25,w=W-42;
+ const n=POST_CAMPAIGN_ENABLED?Math.min(DUN.length,Math.max(CAMPAIGN_END+1,CS.next+2)):storyStageCount();
  ctx.fillStyle='#80634e';ctx.fillRect(x,y,w,1);
  for(let i=0;i<n;i++){
   const px=x+Math.round(w*i/(n-1)),col=i<CS.next?'#d2aa6c':i===CS.next?accent:'#51445d';
@@ -295,7 +296,7 @@ const TERMS=[['FOCUS (SHIFT)','HOLD SHIFT TO MOVE SLOWLY. YOUR HITBOX SHRINKS','
  ['RED CIRCLES','TELEGRAPHED STRIKES. THEY CANNOT BE WARDED.','GET OUT BEFORE THEY BURST'],
  ['CURSE','TAKE +25% DAMAGE, DEAL +30%, PER CURSE, ALL RUN.','YOUR NEXT KILL DROPS A RARE BAG'],
  ['EMPOWERED','+60% POWER AND -'+cdPct(COOLDOWN.empowered)+' COOLDOWN FOR ONE SLOT'],
- ['SIGNATURE WEAPON','YOUR CLASS WEAPON TYPE: +25% LMB DAMAGE'],
+ ['WEAPON DAMAGE','THE EQUIPPED WEAPON AND RUN UPGRADES SET BASIC ATTACK DAMAGE FOR EVERY HERO'],
  ['EFFECT COLOURS','RED DAMAGE, GREEN HEAL, ORANGE FIRE, ICE FROST,','YELLOW STORM, LIME POISON, CYAN SPEED, STEEL GUARD'],
  ['STRENGTH I - IV','I IS A CHANCE OR SMALL. IV IS HUGE'],
  ['CAMERA',', AND . ROTATE THE VIEW 90 DEGREES'],
@@ -348,7 +349,7 @@ function guideEntries(tab){const g=meta.guide||{},has=(c,k)=>!!(g[c]&&g[c][k]);
  if(tab===1)return BOSS.map((b,i)=>{const u=has('e','boss'+i),S2=BSTYLE[i]||BSTYLE[0];const K=BKIT[b.name];if(K&&K.guide)return {n:b.name,u,col:(K.style&&K.style.c)||S2.c,L:u?['GUARDIAN OF '+ROMAN[i]+'. '+DUN[i].name].concat(K.guide):['DEFEAT THIS GUARDIAN TO LEARN ABOUT IT']}; // the scripted fights (bosses.js) describe themselves
   return {n:b.name,u,col:S2.c,L:u?['GUARDIAN OF '+ROMAN[i]+'. '+DUN[i].name,'PHASES: '+S2.t.join(' > '),'EACH NEW PHASE OPENS WITH A SURVIVAL PHASE','ATTACKS: '+[...new Set((b.k1||[]).concat(b.k2||[]).map(atkWords))].slice(0,4).join(', ')]:['DEFEAT THIS GUARDIAN TO LEARN ABOUT IT']};});
  if(tab===2)return ITEMS.map(it=>{const u=has('r',it.id);return {n:it.name,u,col:fxCol(it.id),relic:it.id,L:u?[FXNAME[fxStyle(it.id)]+' RELIC, STRENGTH '+ROM[it.r],it.d,'RELICS ARE RULES FOR THE WHOLE RUN']:['FIND THIS RELIC TO LEARN ABOUT IT']};});
- if(tab===3)return [...Object.keys(WTYPES).map(w=>{const u=has('w',w),sp=SPELLS.m[WTYPES[w]],sig=Object.keys(WSIG).filter(c=>WSIG[c]===w).join(', ');return {n:w,u,col:'#e8eef6',L:u?['WEAPON. YOUR LMB BECOMES: '+sp.n,sp.d,'SIGNATURE FOR: '+(sig||'NO CLASS')]:['WIELD ONE TO LEARN ABOUT IT']};}),
+ if(tab===3)return [...Object.keys(WTYPES).map(w=>{const u=has('w',w),sp=SPELLS.m[WTYPES[w]],sig=Object.keys(WSIG).filter(c=>WSIG[c]===w).join(', ');return {n:w,u,col:'#e8eef6',L:u?['WEAPON. YOUR LMB BECOMES: '+sp.n,sp.d,'STARTING WEAPON FOR: '+(sig||'NO HERO')]:['WIELD ONE TO LEARN ABOUT IT']};}),
   ...BAGN.map((nm,t)=>{const u=has('b',t);return {n:nm,u,col:BAGCOL[t],bag:t,L:u?[BAGDESC[t]||'']:['OPEN ONE TO LEARN WHAT IT HOLDS']};})];
  if(tab===4)return [...ENCH.map(E=>{const u=has('n',E.k);return {n:'ENCHANT '+E.n,u,col:E.c,L:u?[E.d,'A CHANCE ON EVERY ABILITY HIT (RMB Q E F R)','BOUND TO YOUR WEAPON: SWAP WEAPONS AND THEY STAY','ON THE OLD ONE. STACKS (II, III...), UP TO 5']:['FIND THIS ENCHANT TO LEARN ABOUT IT']};}),
   {n:'TECHNIQUE SCROLL',u:has('s','technique'),col:'#93d6de',L:has('s','technique')?['ADD A SMALL POWER, COOLDOWN OR CRIT BONUS','TO ONE ABILITY FOR THE REST OF THE RUN']:['FIND A TECHNIQUE SCROLL TO LEARN MORE']},
@@ -504,13 +505,15 @@ function drawDbg(){if(!OPT().dbg||mode!=='play'||!P)return;const h=DBG.hist,dps=
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(2,H-74,112,L.length*8+3);L.forEach((s,i)=>txt(s,4,H-72+i*8,'#9f9'));}
 
 // ---------- save and continue: the run is checkpointed at the start of every stage ----------
-const RUNKEY='shinobiDungeonsRun';
+const RUNKEY='shinobiDungeonsRun',PARKED_LATE_RUN_KEY='shinobiDungeonsLateRun';
+const isPausedLateRun=s=>!POST_CAMPAIGN_ENABLED&&s?.v===1&&Number.isSafeInteger(s.R?.di)&&s.R.di>CAMPAIGN_END;
 const PKEEP=['hp','rez','evo','lo','emp','gourd','aegis'];
 function saveRun(){if(!R||R.training)return;try{const r=JSON.parse(JSON.stringify(R,(k,v)=>k==='lastKill'||k==='training'||k==='_rc'?undefined:v));const p={};for(const k of PKEEP)p[k]=P[k];
  localStorage.setItem(RUNKEY,JSON.stringify({v:1,cls:meta.cls||0,R:r,P:p,when:Date.now()}));}catch(e){console.warn('save failed',e);}}
-function savedRun(){try{const s=JSON.parse(localStorage.getItem(RUNKEY));if(s?.v!==1||!Number.isSafeInteger(s.R?.di)||s.R.di<0)return null;
+function savedRun(){try{const raw=localStorage.getItem(RUNKEY)??(POST_CAMPAIGN_ENABLED?localStorage.getItem(PARKED_LATE_RUN_KEY):null);
+ const s=JSON.parse(raw);if(s?.v!==1||!Number.isSafeInteger(s.R?.di)||s.R.di<0)return null;
  // Title rendering can start before the numbered stages finish registering.
- if(!lateStagesReady)return null;
+ if(!lateStagesReady||isPausedLateRun(s))return null;
  // Each layout introduced one story stage where the first Abyss floor used to be.
  const layout=s.R.lateLayout|0;
  if(layout<LATE_LAYOUT){
@@ -519,8 +522,18 @@ function savedRun(){try{const s=JSON.parse(localStorage.getItem(RUNKEY));if(s?.v
   s.R.lateLayout=LATE_LAYOUT;
  }
  if(s.R.di>CAMPAIGN_END)lateEnsure(s.R.di);return DUN[s.R.di]?s:null;}catch(e){return null;}}
-function clearRun(){try{localStorage.removeItem(RUNKEY);}catch(e){}}
-function continueRun(){const s=savedRun();if(!s)return false;meta.cls=s.cls;startRun(s.R.start||0,true);R=Object.assign(R,s.R);S=calcStats();Object.assign(P,s.P);
+function clearRun(){try{
+ const raw=localStorage.getItem(RUNKEY);
+ let checkpoint;
+ try{checkpoint=JSON.parse(raw);}catch(e){}
+ if(isPausedLateRun(checkpoint))localStorage.setItem(PARKED_LATE_RUN_KEY,raw);
+ localStorage.removeItem(RUNKEY);
+ }catch(e){}}
+function continueRun(){const s=savedRun();if(!s)return false;
+ if(POST_CAMPAIGN_ENABLED&&!localStorage.getItem(RUNKEY)&&localStorage.getItem(PARKED_LATE_RUN_KEY)){
+  localStorage.setItem(RUNKEY,localStorage.getItem(PARKED_LATE_RUN_KEY));localStorage.removeItem(PARKED_LATE_RUN_KEY);
+ }
+ meta.cls=s.cls;startRun(s.R.start||0,true);R=Object.assign(R,s.R);S=calcStats();Object.assign(P,s.P);
  syncLMB();Object.assign(P.emp,s.P.emp||{});S=calcStats();R.resumed=true;const hp=P.hp;loadDungeon(R.di);P.hp=Math.min(S.maxhp,hp);mode='play';paused=false;setToast('RUN RESUMED - '+ROMAN[R.di]+'. '+DUN[R.di].name,'#8cf',3);return true;}
 
 // ---------- tutorial ----------

@@ -9,7 +9,7 @@ const TSTARTS=['STAGE START','BOSS ARENA','BOSS AT HALF HEALTH','BOSS EVENT','BO
 const TGEAR=['STARTER','RARE','EPIC','LEGENDARY'];
 const TROWS=[
  {n:'STAGE',v:()=>ROMAN[TEST.stage]+'. '+(descentRoad(TEST.stage,TEST.road)?.def.t.DUN.name??DUN[TEST.stage].name),ch:d=>{
-  const stages=BOSS.slice(0,CAMPAIGN_END+1+LATE.length).flatMap((_,di)=>DESCENT_ROADS[di]?.map(r=>({di,road:r.id}))??[{di}]);
+  const stages=BOSS.slice(0,storyStageCount()).flatMap((_,di)=>DESCENT_ROADS[di]?.map(r=>({di,road:r.id}))??[{di}]);
   const i=stages.findIndex(s=>s.di===TEST.stage&&s.road===descentRoad(s.di,TEST.road)?.id);
   const next=stages[(Math.max(0,i)+d+stages.length)%stages.length];TEST.stage=next.di;TEST.road=next.road;
  }},
@@ -52,7 +52,7 @@ function testNextEvent(){const b=boss;if(!b||b.dead)return;const K=BKIT[b.name];
 // the panel
 const TCMDS=[['1','GOD MODE',()=>{R.god=!R.god;setToast('GOD MODE '+(R.god?'ON':'OFF'),'#6f6',1.5);}],['2','TELEPORT TO BOSS',()=>testToBoss()],['3','BOSS TO HALF HEALTH',()=>testBossHp(.49)],
  ['4','BOSS TO ITS NEXT EVENT',()=>testNextEvent()],['5','KILL THE BOSS',()=>{if(boss&&!boss.dead){if(boss.r7){for(const m of boss.r7)if(!m.dead)killE(m);}else{if(boss.guards)for(const m of boss.guards)if(!m.dead)killE(m);boss.EV=null;boss.iv=0;boss.hp=1;killE(boss);}}}],
- ['6','NEXT STAGE',()=>{if(R.di<DUN.length-1){loadDungeon(R.di+1);testToBoss();}}],['7','A LEGENDARY',()=>{dropBag(P.x+12,P.y+12,GOLDBAG,true);}],
+ ['6','NEXT STAGE',()=>{if(R.di<playableStageEnd()){loadDungeon(R.di+1);testToBoss();}}],['7','A LEGENDARY',()=>{dropBag(P.x+12,P.y+12,GOLDBAG,true);}],
  ['8','HEAL, POTIONS, COOLDOWNS',()=>{P.hp=S.maxhp;R.pots=POTMAX;for(const k in P.ab)P.ab[k]=0;P.dashCd=0;}],['9','+1000 GOLD, A RELIC',()=>{R.sen+=1000;applyItem(randItem().id);}],['0','REVEAL THE MAP',()=>{map.expl.fill(1);}]];
 {const _ok=onKey;onKey=function(c){
   if(mode==='testmenu'){testMenuKey(c);return;}
