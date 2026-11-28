@@ -12,9 +12,12 @@
 // Late stages are added into every per-stage table (stage, scenery, guardian, art, music, furnishings, floor art,
 // mood, trails, relics, campfire words...) through lateAdd(); a table a stage does not define copies its base stage.
 const CAMPAIGN_END=DUN.length-1;          // the throne room
+const POST_CAMPAIGN_ENABLED=false;        // Keep stages XIII onward in development.
 const LATE_LAYOUT=4;
 let lateStagesReady=false;                 // the title may read a checkpoint between script loads
 const LATE=[];                             // the late stages, in order (XIII, XIV...)
+const storyStageCount=()=>CAMPAIGN_END+1+(POST_CAMPAIGN_ENABLED?LATE.length:0);
+const playableStageEnd=()=>POST_CAMPAIGN_ENABLED?DUN.length-1:CAMPAIGN_END;
 const abyssDepth=di=>di-CAMPAIGN_END-LATE.length;
 const lateScaleIndex=di=>abyssDepth(di)>0?di-LATE.filter(def=>def.remix===false).length:di;
 const lateTier=di=>di<=CAMPAIGN_END?0:di===CAMPAIGN_END+1?3:di===CAMPAIGN_END+2?4:5+Math.floor(Math.max(0,abyssDepth(di)-1)/2);
@@ -67,19 +70,18 @@ function lateEnsure(di){if(!lateStagesReady)return;const mix=LATE.filter(def=>de
 {const _ob=onBossDead;onBossDead=function(e){const r=_ob.apply(this,arguments);if(R&&e&&e.di===CAMPAIGN_END&&!R.rush&&!R.training){R.campaignWon=1;setToast('THE EMPEROR IS DEAD - THE CAMPAIGN IS WON','#ffd040',4);}
  if(R&&e&&e.di>CAMPAIGN_END&&!R.rush&&!R.training&&!R.test){R.lateBest=Math.max(R.lateBest||0,lateDepth(e.di));meta.lateBest=Math.max(meta.lateBest||0,lateDepth(e.di));saveMeta();if(typeof trialsCheck==="function")trialsCheck();}return r;};}
 // the throne room's portal (and every late portal): G goes deeper, L leaves in triumph
+if(POST_CAMPAIGN_ENABLED){
 {const _in=interact;interact=function(){if(R&&!R.training&&!R.rush&&portal&&!portal.pending&&dist(portal,P)<20&&R.di>=CAMPAIGN_END&&R.campaignWon){openMaster();return;}return _in.apply(this,arguments);};}
 {const _ok=onKey;onKey=function(c){if(c==='KeyL'&&mode==='play'&&R&&R.campaignWon&&portal&&!portal.pending&&dist(portal,P)<20&&!paused){finishRun(true);return;}return _ok.apply(this,arguments);};}
 {const _rp=renderPlay;renderPlay=function(){_rp.apply(this,arguments);if(mode!=='play'||!R||!R.campaignWon||!portal||portal.pending||dist(portal,P)>=20)return;
  const s='G: DESCEND DEEPER    L: LEAVE IN TRIUMPH';ctx.fillStyle='rgba(8,6,12,.85)';ctx.fillRect(Math.round(W/2-txtW(s)/2)-4,H-62,txtW(s)+8,11);txt(s,Math.round(W/2-txtW(s)/2),H-60,'#ffd040');};}
-// the campfire's journey bar stays readable however deep you go
-{const _mj=masterJourney;masterJourney=function(acc){if(DUN.length<=CAMPAIGN_END+3)return _mj.apply(this,arguments);const keep=DUN.length;const n=Math.max(CAMPAIGN_END+1,(CS.next|0)+2);
- const saved=DUN.splice(n);try{return _mj.apply(this,arguments);}finally{DUN.push(...saved);}};}
+}
 // depth on the victory screen
 {const _rw=typeof renderVictory==='function'?renderVictory:null;if(_rw)renderVictory=function(){_rw.apply(this,arguments);if(deadInfo&&deadInfo.depth){const s='DEPTH BEYOND THE THRONE: '+romanOf(deadInfo.depth)+(deadInfo.fell?' (FELL THERE)':'');txt(s,Math.round(W/2-txtW(s)/2),H-30,'#c8a0ff');}};}
 // a run that has beaten the Emperor always ends as a victory; how deep it got is recorded
 {const _fr=finishRun;finishRun=function(win){const d=R&&R.di>CAMPAIGN_END?lateDepth(R.di):0,fell=!!(R&&R.campaignWon&&!win);if(R&&R.campaignWon)win=true;const r=_fr.call(this,win);if(deadInfo&&d){deadInfo.depth=d;deadInfo.fell=fell;}return r;};}
 // the late trials: feats beyond the throne, paid in jade like the others
-if(typeof TRIALS!=='undefined'){TRIALS.push(
+if(typeof TRIALS!=='undefined'){if(POST_CAMPAIGN_ENABLED)TRIALS.push(
  {k:'late1',n:'ABOVE THE THRONE',d:'BEAT HOSHIYOMI, THE STAR READER (STAGE XIII)',j:400,ok:()=>(meta.lateBest||0)>=1},
  {k:'late2',n:'THE MIRROR BROKEN',d:'BEAT GETSUREI, THE ECLIPSE PRIESTESS (STAGE XIV)',j:600,ok:()=>(meta.lateBest||0)>=2},
  {k:'abyss5',n:'THE ABYSS GAZES BACK',d:'BEAT THE GUARDIAN OF ABYSS DEPTH V',j:800,ok:()=>(meta.lateBest||0)>=5},
@@ -90,4 +92,4 @@ if(typeof TRIALS!=='undefined'){TRIALS.push(
 {const _u=updPlay;updPlay=function(dt){const r=_u.apply(this,arguments);const e=boss;if(e&&!e.dead&&e.awake&&e.mods&&e.mods.length&&!e.modsShown){e.modsShown=1;
  const M=ABYSS_MODS.filter(m=>e.mods.includes(m.k));setToast(M.map(m=>m.n).join(' - ')+': '+M.map(m=>m.d).join('; '),'#c8a0ff',5);}return r;};}
 // the guide lists each late guardian and stage once: abyss depths are the same people, transformed
-{const _ge=guideEntries;guideEntries=function(tab){const L=_ge(tab);if((GTABS[tab]==='BOSSES'||GTABS[tab]==='CHRONICLE')&&L.length>CAMPAIGN_END+1+LATE.length)return L.slice(0,CAMPAIGN_END+1+LATE.length);return L;};}
+{const _ge=guideEntries;guideEntries=function(tab){const L=_ge(tab);if(GTABS[tab]==='BOSSES'||GTABS[tab]==='CHRONICLE')return L.slice(0,storyStageCount());return L;};}

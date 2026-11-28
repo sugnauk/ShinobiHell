@@ -75,7 +75,7 @@ function trapState(t){const c=(time+t.ph)%3.2;return c<2?0:c<2.6?1:2;}
 function nearProp(){if(!P)return null;let best=null,bd=22;for(const p of props){if(p.used||p.sold||p.k==='merchant')continue;const d=dist(p,P);if(d<bd){bd=d;best=p;}}return best;}
 function interact(){
  {const b=nearBag();if(b&&b.items.length){takeAll(b);return;}}
- if(portal&&!portal.pending&&dist(portal,P)<20){if(R.training){finishTraining();return;}if(R.di>=DUN.length-1)finishRun(true);else openMaster();return;}
+ if(portal&&!portal.pending&&dist(portal,P)<20){if(R.training){finishTraining();return;}if(R.di>=playableStageEnd())finishRun(true);else openMaster();return;}
  const p=nearProp();if(!p)return;
  if(p.k==='chest'){
   p.used=true;p.openedAt=time;sfx('pickup');

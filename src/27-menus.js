@@ -188,7 +188,8 @@ function masterColor(){
  return c&&c.length===7?shade(c,.34):'#ddbe84';
 }
 function masterJourney(accent){
- const x=21,y=25,w=W-42,n=DUN.length;
+ const x=21,y=25,w=W-42;
+ const n=POST_CAMPAIGN_ENABLED?Math.min(DUN.length,Math.max(CAMPAIGN_END+1,CS.next+2)):storyStageCount();
  ctx.fillStyle='#80634e';ctx.fillRect(x,y,w,1);
  for(let i=0;i<n;i++){
   const px=x+Math.round(w*i/(n-1)),col=i<CS.next?'#d2aa6c':i===CS.next?accent:'#51445d';
@@ -504,13 +505,15 @@ function drawDbg(){if(!OPT().dbg||mode!=='play'||!P)return;const h=DBG.hist,dps=
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(2,H-74,112,L.length*8+3);L.forEach((s,i)=>txt(s,4,H-72+i*8,'#9f9'));}
 
 // ---------- save and continue: the run is checkpointed at the start of every stage ----------
-const RUNKEY='shinobiDungeonsRun';
+const RUNKEY='shinobiDungeonsRun',PARKED_LATE_RUN_KEY='shinobiDungeonsLateRun';
+const isPausedLateRun=s=>!POST_CAMPAIGN_ENABLED&&s?.v===1&&Number.isSafeInteger(s.R?.di)&&s.R.di>CAMPAIGN_END;
 const PKEEP=['hp','rez','evo','lo','emp','gourd','aegis'];
 function saveRun(){if(!R||R.training)return;try{const r=JSON.parse(JSON.stringify(R,(k,v)=>k==='lastKill'||k==='training'||k==='_rc'?undefined:v));const p={};for(const k of PKEEP)p[k]=P[k];
  localStorage.setItem(RUNKEY,JSON.stringify({v:1,cls:meta.cls||0,R:r,P:p,when:Date.now()}));}catch(e){console.warn('save failed',e);}}
-function savedRun(){try{const s=JSON.parse(localStorage.getItem(RUNKEY));if(s?.v!==1||!Number.isSafeInteger(s.R?.di)||s.R.di<0)return null;
+function savedRun(){try{const raw=localStorage.getItem(RUNKEY)??(POST_CAMPAIGN_ENABLED?localStorage.getItem(PARKED_LATE_RUN_KEY):null);
+ const s=JSON.parse(raw);if(s?.v!==1||!Number.isSafeInteger(s.R?.di)||s.R.di<0)return null;
  // Title rendering can start before the numbered stages finish registering.
- if(!lateStagesReady)return null;
+ if(!lateStagesReady||isPausedLateRun(s))return null;
  // Each layout introduced one story stage where the first Abyss floor used to be.
  const layout=s.R.lateLayout|0;
  if(layout<LATE_LAYOUT){
@@ -519,8 +522,18 @@ function savedRun(){try{const s=JSON.parse(localStorage.getItem(RUNKEY));if(s?.v
   s.R.lateLayout=LATE_LAYOUT;
  }
  if(s.R.di>CAMPAIGN_END)lateEnsure(s.R.di);return DUN[s.R.di]?s:null;}catch(e){return null;}}
-function clearRun(){try{localStorage.removeItem(RUNKEY);}catch(e){}}
-function continueRun(){const s=savedRun();if(!s)return false;meta.cls=s.cls;startRun(s.R.start||0,true);R=Object.assign(R,s.R);S=calcStats();Object.assign(P,s.P);
+function clearRun(){try{
+ const raw=localStorage.getItem(RUNKEY);
+ let checkpoint;
+ try{checkpoint=JSON.parse(raw);}catch(e){}
+ if(isPausedLateRun(checkpoint))localStorage.setItem(PARKED_LATE_RUN_KEY,raw);
+ localStorage.removeItem(RUNKEY);
+ }catch(e){}}
+function continueRun(){const s=savedRun();if(!s)return false;
+ if(POST_CAMPAIGN_ENABLED&&!localStorage.getItem(RUNKEY)&&localStorage.getItem(PARKED_LATE_RUN_KEY)){
+  localStorage.setItem(RUNKEY,localStorage.getItem(PARKED_LATE_RUN_KEY));localStorage.removeItem(PARKED_LATE_RUN_KEY);
+ }
+ meta.cls=s.cls;startRun(s.R.start||0,true);R=Object.assign(R,s.R);S=calcStats();Object.assign(P,s.P);
  syncLMB();Object.assign(P.emp,s.P.emp||{});S=calcStats();R.resumed=true;const hp=P.hp;loadDungeon(R.di);P.hp=Math.min(S.maxhp,hp);mode='play';paused=false;setToast('RUN RESUMED - '+ROMAN[R.di]+'. '+DUN[R.di].name,'#8cf',3);return true;}
 
 // ---------- tutorial ----------

@@ -68,7 +68,7 @@ function renderMenu(){
   txt('PLAYS AS '+CLS().n,x,y,CLS().col);}
  else if(it.k==='rush'){txt('BOSS RUSH',x,y,'#fff',2);y+=18;para('ALL TWELVE GUARDIANS, BACK TO BACK, IN ONE SITTING. NO SHOPS, NO SAVING.','#ddd');y+=6;
   if(it.lock){txt('LOCKED',x,y,'#e0c070',2);y+=16;para('BEAT 2 GUARDIANS IN A RUN TO OPEN IT.','#999');}
-  else{txt(rushPool().length+' GUARDIANS IN THE GAUNTLET',x,y,'#ffd8a0');y+=10;if(meta.rushBest)txt('BEST: '+meta.rushBest.n+' BEATEN',x,y,'#fd4');
+  else{txt(rushPool().length+' GUARDIANS IN THE GAUNTLET',x,y,'#ffd8a0');y+=10;if(rushRecord())txt('BEST: '+rushRecord().n+' BEATEN',x,y,'#fd4');
    let gx=x;y+=14;rushPool().slice(0,12).forEach(i=>{const s=bossSheet(i);if(!s||!s.c)return;const sc=Math.min(1,26/s.fh,26/s.fw);ctx.drawImage(s.c,0,0,s.fw,s.fh,gx,y,Math.round(s.fw*sc),Math.round(s.fh*sc));gx+=Math.round(s.fw*sc)+3;});}}
  else if(it.k==='tree'){txt('TEMPLE SKILL TREE',x,y,'#fff',2);y+=18;para('SPEND JADE ON PERMANENT UPGRADES FOR EVERY RUN. EIGHT BRANCHES, SMALL NODES AND BIG KEYSTONES.','#ddd');y+=4;
   hudJade(x,y);txt('JADE '+meta.sen,x+10,y+1,JADEC);const av=SKT.nodes.filter(n=>stOpen(n)&&stLv(n.k)<n.max&&meta.sen>=stCost(n)).length;txt(av?av+' NODE'+(av>1?'S':'')+' AFFORDABLE':'NOTHING AFFORDABLE YET',x+80,y+1,av?'#ffd040':'#777');y+=14;

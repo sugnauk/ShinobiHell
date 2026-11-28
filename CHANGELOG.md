@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.8.22: Weapon damage across heroes
+## 0.8.22: Weapon damage and the Stage XII finale
 
 - Give the same weapon the same basic-attack damage across all heroes with equivalent equipment and upgrades. Legendary staves use Kami Seekers for every wielder.
+- The Corrupt Emperor ends the campaign at Stage XII. Later guardians and the Abyss are on hold, including in Boss Rush and Test Mode. Checkpoints from beyond the throne are retained.
 
 ## 0.8.21: Restore the classic art
 

@@ -594,7 +594,7 @@ function drawHUD(){
   ctx.fillStyle='#14101a';ctx.fillRect(cx-4,cy-4,9,9);ctx.fillStyle=bl?'#ffd040':'#fff';ctx.fillRect(cx-3,cy-3,7,7);ctx.fillStyle='#14101a';ctx.fillRect(Math.round(cx+Math.cos(a)*2),Math.round(cy+Math.sin(a)*2),2,2);txt('RARE',clamp(cx-8,2,W-18),clamp(cy+7,2,H-8),'#ffd040');}
  const nb=nearBag(),np=nearProp();
  if(nb)drawBagPanel(nb);
- else if(portal&&!portal.pending&&dist(portal,P)<20)ctxt(R.di>=DUN.length-1?'G: THE EMPEROR IS DEAD - LEAVE THE PALACE':'G: ENTER THE PORTAL',H-44,Math.floor(time*3)%2?'#8cf':'#fff');
+ else if(portal&&!portal.pending&&dist(portal,P)<20)ctxt((TOUCH?'USE: ':'G: ')+(R.di>=playableStageEnd()&&!R.rush?'THE EMPEROR IS DEAD - LEAVE THE PALACE':'ENTER THE PORTAL'),H-44,Math.floor(time*3)%2?'#8cf':'#fff');
  else if(np?.k==='lairdoor'&&np.L.free)ctxt((TOUCH?'USE':'G')+': ENTER '+np.L.title+' (OPTIONAL)',H-44,'#fff');
  else if(np){const s=np.k==='pedestal'?'G: BUY '+np.name+' - '+np.price+' GOLD':np.k==='chest'?(chestLocked(np)?'SEALED - DEFEAT EVERY FOE IN THE ROOM':'G: OPEN CHEST'):np.k==='spring'?'G: DRINK FROM THE SPRING':np.k==='gong'?'G: STRIKE THE GONG - CHALLENGE FOR A RARE BAG':np.k==='lairdoor'?((R.keys||0)>0?'G: UNLOCK '+np.L.title:'SEALED: '+np.L.title+' - NEEDS A LAIR KEY'):np.curse?'G: ACCEPT '+CURSES[np.ck||'frail'].n:np.k==='blantern'?(np.lit>0?'THE LANTERN BURNS':np.cd>0?'THE LANTERN IS COOLING':'G: LIGHT THE LANTERN - LURE HER IN'):'G: MAKE AN OFFERING';ctxt(s,H-44,'#fff');
   // the curse altar spells out exactly what you are agreeing to
