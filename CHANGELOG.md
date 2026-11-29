@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.8.23: Show new players the way, and busier prologue guardians
+
+- **An objective line** under the stage name says what to do next:
+  - FIND THE GUARDIAN - FOLLOW THE ARROW;
+  - ENTER THE GATE MARKED BOSS;
+  - SURVIVE THE AMBUSH - THE WALLS OPEN AFTER, while an ambush seals you in;
+  - ENTER THE PORTAL, after the guardian falls.
+- **A guide arrow** follows the corridors to the next goal. It searches the floor tiles, so it never points through walls or into dead ends.
+  - A chevron at your feet shows the way, with a short trail of glowing steps along the route.
+  - An edge marker labelled GUARDIAN appears when the goal is off screen.
+  - The arrow hides while foes are close, and while a guardian is awake.
+- **The minimap** shows the guardian as a pulsing gold ring, instead of a red dot that looked like a foe, and draws the route to it.
+- **A new setting, Settings > GUIDE ARROW**, turns all of this off. It is on by default. It never shows in training or the boss rush.
+- **A corrected first tip:** "FOLLOW THE ARROW TO THE GUARDIAN AT THE FAR END OF THE STAGE. ROOMS ARE OPTIONAL: CLEAR THEM FOR LOOT."
+- **Clearer timed boss events:** they now read "SURVIVE FOR 12S", counting down, instead of "EVENT 12".
+- **The prologue guardians stand around less.** This covers Genjuro, Tatsuma and Kageyama.
+  - The cause: two invulnerable survival storms took about 55 s of every fight.
+  - **Shorter storms:** they now last 9 s and 11 s, down from 24 s and 30 s.
+  - **Busier storms:** storm volleys come faster.
+  - **Less waiting:** there is less time between attacks in every phase.
+  - **Shorter stuns:** a posture break stuns them for 2 s, down from 3 s.
+  - **Less health:** Tatsuma has 90% of his old health and Kageyama 80%.
+
+  Fight bot, 4 heroes:
+
+  | | Invulnerable before | Invulnerable after | Fight length before | Fight length after |
+  |---|---|---|---|---|
+  | Genjuro | 55 s | 21 s | 94–111 s (archer lost) | 66–79 s |
+  | Tatsuma | 55 s | 21 s | 107–128 s | 75–91 s |
+  | Kageyama | 55 s | 21 s | 124–155 s | 80–98 s |
+
+  Stretches of more than 1.5 s with no attack fell to 5–16% of each fight.
+
 ## 0.8.22: Weapon damage and the Stage XII finale
 
 - Give the same weapon the same basic-attack damage across all heroes with equivalent equipment and upgrades. Legendary staves use Kami Seekers for every wielder.
